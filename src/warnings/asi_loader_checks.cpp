@@ -127,22 +127,30 @@ namespace
                     auto absPath = sExePath / mod;
                     std::string productName = Util::GetFileProductName(absPath);
 
-                    auto ftime = std::filesystem::last_write_time(absPath);
-                    std::time_t mstTime = ToTimeTWithOffset(ftime, -7);
-
-                    std::tm tm {};
-                    localtime_s(&tm, &mstTime);
-
-                    char timeBuf[64];
-                    strftime(timeBuf, sizeof(timeBuf), "%Y-%m-%d %H:%M:%S (MST / GMT -7)", &tm);
+                    std::string sModificationTime = "unavailable";
+                    std::error_code stTimeError;
+                    const auto stFileTime = std::filesystem::last_write_time(absPath, stTimeError);
+                    if (!stTimeError)
+                    {
+                        const std::time_t nMstTime = ToTimeTWithOffset(stFileTime, -7);
+                        std::tm stTime {};
+                        if (gmtime_s(&stTime, &nMstTime) == 0)
+                        {
+                            char aTimeBuffer[64] {};
+                            if (strftime(aTimeBuffer, sizeof(aTimeBuffer), "%Y-%m-%d %H:%M:%S (MST / GMT -7)", &stTime) != 0)
+                            {
+                                sModificationTime = aTimeBuffer;
+                            }
+                        }
+                    }
 
                     if (!productName.empty())
                     {
-                        spdlog::info("    {}   |   {}   |   modified {}", mod.string(), productName, timeBuf);
+                        spdlog::info("    {}   |   {}   |   modified {}", mod.string(), productName, sModificationTime);
                     }
                     else
                     {
-                        spdlog::info("    {}   |   modified {}", mod.string(), timeBuf);
+                        spdlog::info("    {}   |   modified {}", mod.string(), sModificationTime);
                     }
                 }
             };

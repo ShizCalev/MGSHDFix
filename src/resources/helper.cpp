@@ -754,13 +754,27 @@ namespace Util
             {
                 if (checkCreationDate)
                 {
-                    auto fileTime = std::filesystem::last_write_time(filePath);
-                    auto fileTimeChrono = std::chrono::system_clock::to_time_t(std::chrono::clock_cast<std::chrono::system_clock>(fileTime));
-                    std::tm fileCreationTime = *std::localtime(&fileTimeChrono);
+                    std::error_code stTimeError;
+                    const auto stFileTime = std::filesystem::last_write_time(filePath, stTimeError);
+                    if (stTimeError)
+                    {
+                        spdlog::warn("ASI date check: Unable to read modification time for {}: {}", filePath.string(), stTimeError.message());
+                        continue;
+                    }
                     std::tm checkDate = {};
+                    checkDate.tm_isdst = -1;
                     std::istringstream ss(checkCreationDate);
                     ss >> std::get_time(&checkDate, "%Y-%m-%d");
-                    if (ss.fail() || std::mktime(&fileCreationTime) >= std::mktime(&checkDate))
+                    if (ss.fail())
+                    {
+                        continue;
+                    }
+                    const std::time_t nCheckTime = std::mktime(&checkDate);
+                    if (nCheckTime == static_cast<std::time_t>(-1))
+                    {
+                        continue;
+                    }
+                    if (std::chrono::clock_cast<std::chrono::system_clock>(stFileTime) >= std::chrono::system_clock::from_time_t(nCheckTime))
                     {
                         continue;
                     }

@@ -41,7 +41,8 @@ namespace
     uint64_t NowUnixSeconds()
     {
         using namespace std::chrono;
-        return static_cast<uint64_t>(duration_cast<seconds>(system_clock::now().time_since_epoch()).count());
+        const auto nSeconds = duration_cast<seconds>(system_clock::now().time_since_epoch()).count();
+        return nSeconds > 0 ? static_cast<uint64_t>(nSeconds) : 0;
     }
 
     uint64_t DaysToSeconds(uint32_t days)
@@ -236,7 +237,11 @@ namespace
         }
 
         const uint64_t now = NowUnixSeconds();
-        return (e.lastShownUnix == 0 || now >= e.lastShownUnix + DaysToSeconds(policy.cooldownDays)) ? 1u : 0u;
+        if (e.lastShownUnix == 0 || now < e.lastShownUnix)
+        {
+            return 1u;
+        }
+        return now - e.lastShownUnix >= DaysToSeconds(policy.cooldownDays) ? 1u : 0u;
     }
 
     bool ShouldWarn(ModWarningCache& cache, const std::string& key, const WarningPolicy& policy)
