@@ -4,6 +4,29 @@
 // Trigger events on dll load (since MG1/MG2 don't immediately load their dlls.)
 class ModuleLoadCallbacks
 {
+    struct CaseInsensitiveLess
+    {
+        bool operator()(const std::wstring& a, const std::wstring& b) const
+        {
+            std::wstring la(a.size(), L' '), lb(b.size(), L' ');
+            std::transform(a.begin(), a.end(), la.begin(), ::towlower);
+            std::transform(b.begin(), b.end(), lb.begin(), ::towlower);
+            return la < lb;
+        }
+    };
+
+    static inline auto& GetOnModuleLoadCallbackList()
+    {
+        static std::map<std::wstring, std::function<void()>, CaseInsensitiveLess> list;
+        return list;
+    }
+
+    static inline auto& GetOnModuleUnloadCallbackList()
+    {
+        static std::map<std::wstring, std::function<void()>, CaseInsensitiveLess> list;
+        return list;
+    }
+
 public:
     static inline void RegisterModuleLoadCallback(std::wstring_view moduleName, std::function<void()>&& fn)
     {
@@ -42,29 +65,6 @@ private:
             it->second();
             list.erase(it);
         }
-    }
-
-    struct CaseInsensitiveLess
-    {
-        bool operator()(const std::wstring& a, const std::wstring& b) const
-        {
-            std::wstring la(a.size(), L' '), lb(b.size(), L' ');
-            std::transform(a.begin(), a.end(), la.begin(), ::towlower);
-            std::transform(b.begin(), b.end(), lb.begin(), ::towlower);
-            return la < lb;
-        }
-    };
-
-    static inline auto& GetOnModuleLoadCallbackList()
-    {
-        static std::map<std::wstring, std::function<void()>, CaseInsensitiveLess> list;
-        return list;
-    }
-
-    static inline auto& GetOnModuleUnloadCallbackList()
-    {
-        static std::map<std::wstring, std::function<void()>, CaseInsensitiveLess> list;
-        return list;
     }
 
     using _LdrRegisterDllNotification = NTSTATUS(NTAPI*)(ULONG, PVOID, PVOID, PVOID);
