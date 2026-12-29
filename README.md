@@ -92,7 +92,7 @@ This is a fix that adds custom resolutions, ultrawide support and much more to t
 - MG2: Option to enable a retranslated version of the original MSX2 script.
   - (The PS2/MC script has multiple plotpoints & pop-culture references that were lost in the localization process, and several characters were arbitrarily renamed.)
   - Currently English only.
-  - We're looking for translators for the game's other languages! Contact us on Discord or Github if interested!
+  - We're looking for translators for the game's other languages! Contact us on Discord or GitHub if interested!
 
 
 <br />
@@ -389,7 +389,7 @@ There's definitely a lot of fixes that we've made over the years that are missin
 
 
 ## Support
-Please report any issues you notice on our Github [here](https://github.com/ShizCalev/MGSHDFix/issues/new/choose).
+Please report any issues you notice on our GitHub [here](https://github.com/ShizCalev/MGSHDFix/issues/new/choose).
 
 For more immediate problems, you can contact us in the [#HDFix](https://discord.gg/bFv9bZmWDV) channel of the Metal Gear Network Discord.
 
